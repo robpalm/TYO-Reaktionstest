@@ -1,138 +1,95 @@
-# Amiga Demo Template
+# Reaktionstest
 
-A reusable restoration workspace for Amiga demos by Mr Magoo / Fenzie
-(The Young Ones, later DefJam). Based on the working development setups of
-The Mighty Copperlist and Vortex 42 Party Demo 2.
+**The Young Ones · Fenzie · 1988**
 
-This private template contains no historical demo binaries, graphics, music,
-Kickstart images or emulator binaries. Replace this README with the production
-README using the outline in [RESTORATION.md](RESTORATION.md).
+A restoration of the original Amiga reaction test created by Fenzie of The Young Ones, including its rotating TYO logo, sampled audio and playable ten-trial test.
 
-## Start a project
+![Refined title screen](assets/preview/refined-a500.png)
 
-1. On GitHub, use **Use this template → Create a new repository**. Choose a
-   production-specific name, e.g. `TYO-Arvika-Demo1`. Keep it private until
-   ready for publication.
-2. Clone the new repository and open its root in VS Code.
-3. Place exactly one unchanged original in `original/`.
-4. Run **Amiga: Initialize Demo** from **Tasks: Run Task**. The task creates
-   `demo.json` with the original's project-relative path and SHA-256.
-5. Run **Amiga: Analyze Original** and open `analysis/generated/report.json`.
-   Follow [RESTORATION.md](RESTORATION.md) before editing `src/main.s`.
+## History
 
-Neither task asks you to rename the original or edit VS Code settings. The
-existing build and legacy emulator presets still use their `amiga.*` settings.
+The original title screen identifies The Young Ones. [Janeway's group entry](https://janeway.exotica.org.uk/author.php?id=5437) lists the production in 1988. Robert Palmqvist (Fenzie) confirms that he created the entire production, including the code, graphics and audio implementation. The exact release date remains unknown.
 
-## Debug the original
+The audio sample is byte-for-byte identical to the one recovered from Arvika Demo 1, demonstrating a direct connection between the two productions' assets.
 
-Choose **Copperline: Debug Original** in VS Code. Its preparation task checks
-the original from `demo.json` and stages a copy at `build/run/original/demo`.
-Copperline can write to the directory it launches from, so it only sees the
-staging directory, never `original/`. If preparation fails, do not choose
-**Debug Anyway**. The existing Kickstart 1.2/ADF configuration remains separate.
+## Original and Refined
 
-This new configuration starts a HUNK executable with the A500/Kickstart 1.3
-profile and pauses at its entry. An unpacked `payload.raw` is a memory image,
-not a runnable DOS program. For Test The Sprite, set an instruction breakpoint
-at `$4D000` after entry and continue to investigate the unpacker handoff.
+- **Original:** unchanged archived `original/TYO-Reaktionstest`, an 82,472-byte packed Amiga HUNK executable.
+- **Refined:** readable, commented Motorola 68000 source, producing `build/TYO-Reaktionstest-2026` and a bootable ADF.
 
-## Layout
+No packed executable is needed at build or run time.
 
-```text
-.vscode/        Shared tasks, launch configurations and project settings
-original/       Unmodified historical executable
-analysis/       Disassembly, archival reconstruction and research notes
-assets/         Binary assets consumed by the assembler
-  preview/      PNG, WAV and optional video previews
-src/            Maintained restored assembly
-  main.s        Entry point (initially a smoke test)
-tools/          Verification and production-specific restoration scripts
-build/          Generated locally; ignored by Git
-RESTORATION.md   Restoration workflow and production README outline
-```
+## Program structure
 
-Empty directories are retained with `.gitkeep`; remove those placeholders when
-adding real files if desired. Keep required `.bin` assets tracked in Git.
+The intro displays a 17-frame rotating golden TYO logo above a two-plane pink and white title. The original Copperlist switches bitplane pointers and colour palette at raster line $48. A looping PCM recording plays through Paula channels 0 and 1 and fades in at startup.
 
-## Development environment
+Left mouse enters the reaction test. Ten columns grow one at a time after a variable delay derived from the raster counter; click to stop the active column. Without a click a column reaches the original maximum score of 182. The test displays an average after ten attempts. An early click during the final part of the waiting period ends the test, as in the original. Click at the prompt to return to the title.
 
-Install vasm (`vasmm68k_mot`) and vlink on PATH. For macOS, if your tools are
-installed in `~/Developer/amiga/tools/bin`, add this to `~/.zprofile` and restart
-VS Code:
+The game's numeric score counts drawing iterations, not calibrated milliseconds. The original 68000 delay loops are retained, so results depend on CPU speed; later Kickstarts and faster CPUs have not been verified.
 
-```sh
-export PATH="$HOME/Developer/amiga/tools/bin:$PATH"
-```
+![All ten trials completed with the original maximum score](assets/preview/refined-game.png)
 
-Use VS Code user settings (not repository settings) for machine-specific paths.
-Adjust this example to your own installation. All paths except `amiga.baseDir`
-are relative to that directory.
+## Technical challenges
 
-```jsonc
-{
-    "amiga.baseDir": "/Users/yourname/Developer/amiga",
-    "amiga.copperlineBin": "emulators/Copperline.app/Contents/MacOS/copperline",
-    "amiga.copperlineCtl": "emulators/Copperline.app/Contents/MacOS/copperline-ctl",
-    "amiga.fsUaeBin": "emulators/FS-UAE.app/Contents/MacOS/fs-uae",
-    "amiga.bootstrapRom": "firmwares/amiga-boot-a1000.rom",
-    "amiga.kickstart1.2": "firmwares/kick33180.A500",
-    "amiga.kickstart1.3": "firmwares/kick34005.A500",
-    "amiga.kickstartDisk1.2": "firmwares/kickdisks/kickstart-1.2.adf"
-}
-```
+The outer loader uses a PowerPacker-style backwards bitstream decoder (offset widths 9, 10, 11 and 11 bits). It reconstructs a 95,860-byte HUNK executable with 65 relocations. The program itself unpacks two further graphics streams with a ByteKiller-compatible backwards decoder and XOR checksum.
 
-Install the recommended Amiga Assembly extension (`prb28.amiga-assembly`) for
-the debug configuration. Use legally obtained firmware images stored outside
-this repository.
+The original then clears fixed memory ranges, lays out Copperlists, bitplanes, graphics.library structures and audio data between $50000 and $78000, and modifies the graphics library's Copperlist pointer. The exact archive and all recovered asset hashes are documented in [analysis/baseline.md](analysis/baseline.md).
+
+## Refined implementation
+
+- No runtime unpacking and no fixed historical RAM addresses.
+- All Copperlists, bitplanes and DMA audio data are allocated by the AmigaDOS HUNK loader in CHIP sections.
+- Graphics.library is opened and closed dynamically; the system View, Copper pointers and DMA state are restored on exit.
+- Audio.device reserves the Paula channels before use, avoiding preemption of other clients; audio interrupts and modulation settings are restored after playback.
+- The logo animation uses one update every two PAL frames instead of a CPU busy loop; approximately the original 25Hz speed.
+- The original game board, 3D bar masks, variable delay, score and average, and graphics.library text calls are preserved. The original code relied on the default RastPort font: on both tested Kickstarts the wider default font caused the three-digit values to overflow their boxes. Refined explicitly opens resident Topaz 8 for the scores in a separate RastPort (24 pixels per value), retains the original coordinates and closes the font on exit. The prompt still uses the original default font.
+- The original exit input is port 2 fire (CIAA bit 7). Refined additionally accepts the right mouse button on port 1 at the title for convenience. A left click after the results prompt returns to the title only after release, to prevent unintended re-entry.
+
+## Graphics and assets
+
+[Title preview](assets/preview/reaction-title.png) · [Rotating logo frame sheet](assets/preview/tyo-logo-frames.png) · [Board preview](assets/preview/reaction-board.png)
+
+The three-plane rotating logo uses 320×28 pixel frames. Seventeen frames are active; the full recovered stream has eighteen frames' worth of storage, including a one-byte alignment offset. The title is a 320×118 two-plane image. The test combines a three-plane fixed board with two dynamic planes in dual-playfield mode, including the original board's right-hand extension.
+
+## Music
+
+The original 70,658-byte signed 8-bit PCM loop is identical to Arvika Demo 1's sample. Both audio channels play it at period $166 and volume $40 (about 9.91 kHz sample rate and 7.13 seconds per loop). Fenzie confirms that the sampled recording is by Stéphanie of Monaco. A [comment on Arvika Demo 1’s Demozoo entry](https://demozoo.org/productions/1321/) identifies the identical sample as “Young Ones Everywhere” (1986). The title is a strong attribution, but has not been independently verified by matching the commercial recording.
+
+[Original sample as WAV](assets/preview/reaction-sample.wav)
 
 ## Build and run
 
-Press **Cmd+Shift+B** to build. Alternatively, from the repository root:
+The common VS Code configuration applies. Configure `amiga.baseDir` and the installed tools/emulators as for the other restorations.
 
-```sh
-mkdir -p build
-vasmm68k_mot -m68000 -Fhunk -linedebug -no-opt -o build/GROUP-Demo-2026.o src/main.s
-vlink -bamigahunk -Bstatic -kick1 -o build/GROUP-Demo-2026 build/GROUP-Demo-2026.o
-```
+- **Cmd+Shift+B** builds Refined with vasm and vlink.
+- **Amiga: ADF Refined** builds a bootable disk.
+- **Amiga: ADF Original** wraps the untouched original file.
+- Choose **Copperline / Refined / A500 / KS1.3** for direct execution or its ADF variant to boot from disk.
+- A1000: load the Kickstart disk and swap to the demo ADF at the Workbench disk prompt.
 
-Replace the sample name with the configured refined filename. The smoke test
-returns immediately to AmigaDOS and deliberately displays nothing.
+Refined does not require the private template repository or the original archive at build time.
 
-### Tasks
+## Compatibility and verification
 
-| Task | Purpose |
-|---|---|
-| Amiga: Prepare | Create build directory |
-| Amiga: Assemble | Assemble main.s |
-| Amiga: Build | Assemble and link refined executable (default) |
-| Amiga: Clean | Remove refined executable and object file; does not remove ADFs |
-| Amiga: ADF Original | Create bootable ADF from original using copperline-ctl |
-| Amiga: ADF Refined | Build and create bootable ADF |
+| Configuration | Result |
+| --- | --- |
+| A500, Kickstart 1.3, PAL, 512 KB Chip | Intro, PCM, all ten attempts, average, return to title, direct exit to DOS |
+| A1000, Kickstart 1.2, PAL, 512 KB Chip | Full ten-attempt test and right-click DOS exit verified |
+| Later Kickstarts, physical hardware | Not yet tested |
 
-### Launch configurations
+The original and Refined title at the same logo rotation frame match all screen pixels. Before the font fix, the completed ten-trial test (all timeouts, average 182) was also pixel-identical, including the overflowing numbers. After selecting Topaz 8, the ten result boxes and average fit on both tested models; only pixels in the two numeric rows change. Nine aligned half-second audio windows correlate 0.999934–0.999966 at a fixed offset. A timed active click during the first trial stops the bar at 074; nine following timeouts produce an average of 171. All 25 project and decoding tests pass. See [analysis/baseline.md](analysis/baseline.md).
 
-| Emulator | Version | Machine | Method |
-|---|---|---|---|
-| FS-UAE | Original | A1000 KS1.2 | Executable as virtual floppy |
-| FS-UAE | Refined | A1000 KS1.2 | Executable as virtual floppy |
-| FS-UAE | Refined | A500 KS1.3 | Executable as virtual floppy |
-| Copperline | Original | A1000 KS1.2 | Bootable ADF |
-| Copperline | Refined | A1000 KS1.2 | Bootable ADF |
-| Copperline | Refined | A500 KS1.3 | Direct --run |
-| Copperline | Refined | A500 KS1.3 | Bootable ADF |
-| Copperline | Refined | A500 KS1.3 | Amiga Assembly debugger |
+## Scrolltext
 
-For A1000 Copperline launches, boot Kickstart from its disk and switch to the
-demo ADF when needed. The original configurations need an actual original file.
-Use ADF boot as a compatibility baseline; direct launch may leave different
-hardware state. See [Copperline issue #1155](https://github.com/CopperlineHQ/Copperline/issues/1155).
+There is no scrolltext in the original production. The fixed prompt, “Press left mousebutton”, is part of the reconstructed source.
 
-The tasks, launch and extension configurations are copied unchanged from both
-existing restoration projects. Test compatibility per production; old demos
-may depend on particular machines, Kickstart versions or memory layouts.
+## Credits
 
-## Publication
+- **Production:** The Young Ones.
+- **Code, graphics, design and sound implementation:** Fenzie (Robert Palmqvist), confirmed by the original creator.
+- **Sampled recording:** Stéphanie of Monaco (confirmed by Fenzie); likely “Young Ones Everywhere” (1986).
+- Thanks to the original demoscene contributors and those who preserved the executable.
 
-Keep generated build outputs, ROMs and machine-local configuration out of Git.
-Review rights to third-party music, graphics and code before making a repository
-public. No blanket licence is included: choose appropriate terms per production.
+## Preservation
+
+The 82,472-byte original remains unchanged, SHA-256 `f91a2dea7a70f021243450794211a1d11cd4ce408b1f5b3282534c791e25408e`. Original graphics, audio and other historical material remain credited to their creators.

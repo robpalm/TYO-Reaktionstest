@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "original": {
+    "path": "original/TYO-Reaktionstest",
+    "sha256": "f91a2dea7a70f021243450794211a1d11cd4ce408b1f5b3282534c791e25408e"
+  },
+  "title": "Reaktionstest",
+  "group": "The Young Ones",
+  "year": 1988,
+  "description": "1988 Amiga reaction test by Fenzie of The Young Ones, with animated logo, sampled audio and ten-trial reaction game.",
+  "topics": [
+    "amiga",
+    "demoscene",
+    "amiga-assembly",
+    "68000",
+    "retrocomputing",
+    "reverse-engineering",
+    "reaction-time"
+  ],
+  "credits": {
+    "creator": "Fenzie",
+    "roles": [
+      "code",
+      "graphics",
+      "design",
+      "sound implementation"
+    ],
+    "confirmation": "Confirmed by the original creator on 2026-12-23",
+    "sampled_recording": {
+      "performer": "Stéphanie of Monaco",
+      "performer_confirmed_by": "Fenzie",
+      "likely_title": "Young Ones Everywhere",
+      "title_source": "https://demozoo.org/productions/1321/",
+      "audio_match_verified": false
+    }
+  }
+}
