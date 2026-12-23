@@ -1,0 +1,7 @@
+# Count only the demo's assembler source in GitHub language statistics.
+* -linguist-detectable
+src/**/*.s linguist-detectable linguist-language=Motorola-68K-Assembly
+src/**/*.asm linguist-detectable linguist-language=Motorola-68K-Assembly
+src/**/*.i linguist-detectable linguist-language=Motorola-68K-Assembly
+src/**/*.inc linguist-detectable linguist-language=Motorola-68K-Assembly
+src/**/*.x68 linguist-detectable linguist-language=Motorola-68K-Assembly

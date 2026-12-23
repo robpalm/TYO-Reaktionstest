@@ -1,0 +1,9 @@
+{
+    // Replace these names when creating a restoration project.
+    "amiga.originalName": "GROUP-Demo-1987",
+    "amiga.refinedName": "GROUP-Demo-2026",
+    "amiga.originalDir": "original",
+    "amiga.sourceDir": "src",
+    "amiga.buildDir": "build",
+    "amiga.entryFile": "main.s"
+}

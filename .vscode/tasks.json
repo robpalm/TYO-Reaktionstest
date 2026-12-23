@@ -1,0 +1,158 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Amiga: Prepare Original for Copperline",
+      "hide": true,
+      "type": "process",
+      "command": "python3",
+      "args": [
+        "tools/analyze-demo.py",
+        "--prepare-original"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Amiga: Initialize Demo",
+      "type": "process",
+      "command": "python3",
+      "args": [
+        "tools/init-demo.py"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Amiga: Analyze Original",
+      "type": "process",
+      "command": "python3",
+      "args": [
+        "tools/analyze-demo.py"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Amiga: Prepare",
+      "type": "process",
+      "command": "mkdir",
+      "args": [
+        "-p",
+        "${config:amiga.buildDir}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Amiga: Assemble",
+      "type": "process",
+      "command": "vasmm68k_mot",
+      "args": [
+        "-m68000",
+        "-Fhunk",
+        "-linedebug",
+        "-no-opt",
+        "-o",
+        "${config:amiga.buildDir}/${config:amiga.refinedName}.o",
+        "${config:amiga.sourceDir}/${config:amiga.entryFile}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "dependsOn": "Amiga: Prepare",
+      "problemMatcher": {
+        "owner": "vasm",
+        "fileLocation": [
+          "relative",
+          "${workspaceFolder}"
+        ],
+        "pattern": {
+          "regexp": "^(error|warning)\\s+\\d+\\s+in line\\s+(\\d+)\\s+of\\s+\"([^\"]+)\":\\s*(.*)$",
+          "severity": 1,
+          "line": 2,
+          "file": 3,
+          "message": 4
+        }
+      }
+    },
+    {
+      "label": "Amiga: Build",
+      "type": "process",
+      "command": "vlink",
+      "args": [
+        "-bamigahunk",
+        "-Bstatic",
+        "-kick1",
+        "-o",
+        "${config:amiga.buildDir}/${config:amiga.refinedName}",
+        "${config:amiga.buildDir}/${config:amiga.refinedName}.o"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "dependsOn": "Amiga: Assemble",
+      "problemMatcher": [],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Amiga: Clean",
+      "type": "process",
+      "command": "rm",
+      "args": [
+        "-f",
+        "${config:amiga.buildDir}/${config:amiga.refinedName}.o",
+        "${config:amiga.buildDir}/${config:amiga.refinedName}"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Amiga: ADF Original",
+      "type": "process",
+      "command": "${config:amiga.baseDir}/${config:amiga.copperlineCtl}",
+      "args": [
+        "exe2adf",
+        "${config:amiga.originalDir}/${config:amiga.originalName}",
+        "--boot",
+        "--out",
+        "${config:amiga.buildDir}/${config:amiga.originalName}.adf"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "dependsOn": "Amiga: Prepare",
+      "problemMatcher": []
+    },
+    {
+      "label": "Amiga: ADF Refined",
+      "type": "process",
+      "command": "${config:amiga.baseDir}/${config:amiga.copperlineCtl}",
+      "args": [
+        "exe2adf",
+        "${config:amiga.buildDir}/${config:amiga.refinedName}",
+        "--boot",
+        "--out",
+        "${config:amiga.buildDir}/${config:amiga.refinedName}.adf"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "dependsOn": "Amiga: Build",
+      "problemMatcher": []
+    }
+  ]
+}
