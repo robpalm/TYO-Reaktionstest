@@ -6,21 +6,21 @@
       "name": "FS-UAE / Original / A1000 / KS1.2",
       "type": "node-terminal",
       "request": "launch",
-      "command": "\"${config:amiga.baseDir}/${config:amiga.fsUaeBin}\" --amiga-model=A1000 --kickstart-file=\"${config:amiga.baseDir}/${config:amiga.kickstart1.2}\" --floppy-drive-0=\"${workspaceFolder}/${config:amiga.originalDir}/${config:amiga.originalName}\""
+      "command": "exec \"${config:amiga.baseDir}/${config:amiga.fsUaeBin}\" --amiga-model=A1000 --kickstart-file=\"${config:amiga.baseDir}/${config:amiga.kickstart1.2}\" --floppy-drive-0=\"${workspaceFolder}/${config:amiga.originalDir}/${config:amiga.originalName}\""
     },
     // FS-UAE - Refined
     {
       "name": "FS-UAE / Refined / A1000 / KS1.2",
       "type": "node-terminal",
       "request": "launch",
-      "command": "\"${config:amiga.baseDir}/${config:amiga.fsUaeBin}\" --amiga-model=A1000 --kickstart-file=\"${config:amiga.baseDir}/${config:amiga.kickstart1.2}\" --floppy-drive-0=\"${workspaceFolder}/${config:amiga.buildDir}/${config:amiga.refinedName}\"",
+      "command": "exec \"${config:amiga.baseDir}/${config:amiga.fsUaeBin}\" --amiga-model=A1000 --kickstart-file=\"${config:amiga.baseDir}/${config:amiga.kickstart1.2}\" --floppy-drive-0=\"${workspaceFolder}/${config:amiga.buildDir}/${config:amiga.refinedName}\"",
       "preLaunchTask": "Amiga: Build"
     },
     {
       "name": "FS-UAE / Refined / A500 / KS1.3",
       "type": "node-terminal",
       "request": "launch",
-      "command": "\"${config:amiga.baseDir}/${config:amiga.fsUaeBin}\" --amiga-model=A500 --kickstart-file=\"${config:amiga.baseDir}/${config:amiga.kickstart1.3}\" --floppy-drive-0=\"${workspaceFolder}/${config:amiga.buildDir}/${config:amiga.refinedName}\"",
+      "command": "exec \"${config:amiga.baseDir}/${config:amiga.fsUaeBin}\" --amiga-model=A500 --kickstart-file=\"${config:amiga.baseDir}/${config:amiga.kickstart1.3}\" --floppy-drive-0=\"${workspaceFolder}/${config:amiga.buildDir}/${config:amiga.refinedName}\"",
       "preLaunchTask": "Amiga: Build"
     },
     // Copperline - Original
@@ -28,7 +28,7 @@
       "name": "Copperline / Original / A1000 / KS1.2",
       "type": "node-terminal",
       "request": "launch",
-      "command": "\"${config:amiga.baseDir}/${config:amiga.copperlineBin}\" --factory --model A1000 --chip 512K --floppy-speed 800 \"${config:amiga.baseDir}/${config:amiga.bootstrapRom}\" \"${config:amiga.baseDir}/${config:amiga.kickstartDisk1.2}\" \"${workspaceFolder}/${config:amiga.buildDir}/${config:amiga.originalName}.adf\"",
+      "command": "exec \"${config:amiga.baseDir}/${config:amiga.copperlineBin}\" --factory --model A1000 --chip 512K --floppy-speed 800 \"${config:amiga.baseDir}/${config:amiga.bootstrapRom}\" \"${config:amiga.baseDir}/${config:amiga.kickstartDisk1.2}\" \"${workspaceFolder}/${config:amiga.buildDir}/${config:amiga.originalName}.adf\"",
       "preLaunchTask": "Amiga: ADF Original"
     },
     // Copperline - Refined
@@ -36,21 +36,21 @@
       "name": "Copperline / Refined / A1000 / KS1.2",
       "type": "node-terminal",
       "request": "launch",
-      "command": "\"${config:amiga.baseDir}/${config:amiga.copperlineBin}\" --factory --model A1000 --chip 512K --floppy-speed 800 \"${config:amiga.baseDir}/${config:amiga.bootstrapRom}\" \"${config:amiga.baseDir}/${config:amiga.kickstartDisk1.2}\" \"${workspaceFolder}/${config:amiga.buildDir}/${config:amiga.refinedName}.adf\"",
+      "command": "exec \"${config:amiga.baseDir}/${config:amiga.copperlineBin}\" --factory --model A1000 --chip 512K --floppy-speed 800 \"${config:amiga.baseDir}/${config:amiga.bootstrapRom}\" \"${config:amiga.baseDir}/${config:amiga.kickstartDisk1.2}\" \"${workspaceFolder}/${config:amiga.buildDir}/${config:amiga.refinedName}.adf\"",
       "preLaunchTask": "Amiga: ADF Refined"
     },
     {
       "name": "Copperline / Refined / A500 / KS1.3",
       "type": "node-terminal",
       "request": "launch",
-      "command": "\"${config:amiga.baseDir}/${config:amiga.copperlineBin}\" --factory --floppy-speed 0 --perf-overlay --video PAL --model A500 \"${config:amiga.baseDir}/${config:amiga.kickstart1.3}\" --run \"${workspaceFolder}/${config:amiga.buildDir}/${config:amiga.refinedName}\"",
+      "command": "exec \"${config:amiga.baseDir}/${config:amiga.copperlineBin}\" --factory --floppy-speed 0 --perf-overlay --video PAL --model A500 \"${config:amiga.baseDir}/${config:amiga.kickstart1.3}\" --run \"${workspaceFolder}/${config:amiga.buildDir}/${config:amiga.refinedName}\"",
       "preLaunchTask": "Amiga: Build"
     },
     {
       "name": "Copperline / Refined / A500 / KS1.3 / ADF",
       "type": "node-terminal",
       "request": "launch",
-      "command": "\"${config:amiga.baseDir}/${config:amiga.copperlineBin}\" --factory --floppy-speed 0 --perf-overlay --video PAL --model A500 \"${config:amiga.baseDir}/${config:amiga.kickstart1.3}\"  \"${workspaceFolder}/${config:amiga.buildDir}/${config:amiga.refinedName}.adf\"",
+      "command": "exec \"${config:amiga.baseDir}/${config:amiga.copperlineBin}\" --factory --floppy-speed 0 --perf-overlay --video PAL --model A500 \"${config:amiga.baseDir}/${config:amiga.kickstart1.3}\"  \"${workspaceFolder}/${config:amiga.buildDir}/${config:amiga.refinedName}.adf\"",
       "preLaunchTask": "Amiga: ADF Refined"
     },
     // Amiga Assembly - Debug
