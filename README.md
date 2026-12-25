@@ -8,7 +8,7 @@ A restoration of the original Amiga reaction test created by Fenzie of The Young
 
 ## History
 
-The original title screen identifies The Young Ones. [Janeway's group entry](https://janeway.exotica.org.uk/author.php?id=5437) lists the production in 1988. Robert Palmqvist (Fenzie) confirms that he created the entire production, including the code, graphics and audio implementation. The exact release date remains unknown.
+The original title screen identifies The Young Ones. [Janeway's group entry](https://janeway.exotica.org.uk/author.php?id=5437) lists the production in 1988. Robert Palmqvist (Fenzie) confirms that he created the entire production, including the code, graphics and audio implementation. He recalls developing it in spring 1988 (author recollection, 25 December 2026). The exact release date remains unknown.
 
 The audio sample is byte-for-byte identical to the one recovered from Arvika Demo 1, demonstrating a direct connection between the two productions' assets.
 
