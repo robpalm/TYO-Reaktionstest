@@ -1,6 +1,6 @@
-; Game: preserve the historical dual-playfield layout and ten reaction trials.
-; The random wait uses the raster position and the original 68000 delay loop.
-; The score counts bar/text-update iterations, not calibrated milliseconds.
+; Director's Cut: original dual-playfield board and ten reaction trials.
+; Measure elapsed PAL frames plus the raster line at the mouse press.
+; Bar height advances at 50 Hz independently of the measured milliseconds.
 InitBitMap equ -390
 InitRastPort equ -198
 SetAPen equ -342
@@ -11,6 +11,12 @@ OpenFont equ -72
 CloseFont equ -78
 GameStride equ 44
 GamePlaneSize equ $2c00
+PALRasterLines equ 312
+PALFrameMs equ 20
+CueRaster equ 232          ; first two bar rows appear at display lines 231-232
+TrialFrames equ 20          ; 400 ms, matches measured historical growth
+TrialMaxMs equ TrialFrames*PALFrameMs
+PromptWidth equ 38
 
 PrepareGameArtwork:
         ; Three planes of the 320x47 board, inside 44-byte display rows.
@@ -59,6 +65,7 @@ ReactionTest:
         dbra d0,.clear
         move.l #2,TrialOffset
         clr.l TotalScore
+        clr.w ValidTrials
         lea GameBitmap,a0
         moveq #1,d0
         move.l #344,d1
@@ -99,6 +106,8 @@ ReactionTest:
         bsr.w PatchPointer
         lea GameCopper,a0
         bsr.w InstallCopper
+        lea ReadyText(pc),a0
+        bsr.w WritePrompt
         move.l #$2ffff,d0
 .entryDelay:
         subi.l #1,d0
@@ -110,9 +119,7 @@ ReactionTest:
         adda.l TrialOffset,a2
         adda.l TrialOffset,a3
         addq.l #4,TrialOffset
-        moveq #0,d2
-        move.b #182,d2
-        moveq #0,d6
+        ; Keep the original variable waiting period. Early clicks abort.
         moveq #0,d5
         move.w #$ffff,d5
 .delayA:
@@ -123,10 +130,134 @@ ReactionTest:
         mulu #$2ff,d5
 .delayB:
         btst #6,CIAA_PRA
-        beq.w .prompt
+        beq.w .early
         subi.l #1,d5
         bne.s .delayB
-.grow:
+
+        ; Begin the visible cue in a known frame. Two original bevel steps
+        ; are drawn during blanking, before the beam reaches the bar.
+        bsr.w WaitBlankOrClick
+        tst.b d0
+        bne.w .early
+        bsr.w GrowOne
+        bsr.w GrowOne
+.waitCue:
+        btst #6,CIAA_PRA
+        beq.w .early
+        bsr.w ReadRasterLine
+        cmpi.w #CueRaster,d0
+        blo.s .waitCue
+        move.w d0,d2               ; previous raster line
+        moveq #0,d5                ; whole PAL field wraps since the cue
+        moveq #0,d4                ; completed 20 ms visual updates
+.measure:
+        ; Poll throughout the field; no OS text rendering during timing.
+        ; A coherent 9-bit raster sample detects every vertical wrap.
+        bsr.w ReadRasterLine
+        cmp.w d2,d0
+        bhs.s .sameField
+        addq.w #1,d5
+.sameField:
+        move.w d0,d2
+        btst #6,CIAA_PRA
+        beq.s .clicked
+        ; Count completed intervals relative to the cue, not VBlank.
+        move.w d5,d0
+        cmpi.w #CueRaster,d2
+        bhs.s .ticks
+        subq.w #1,d0
+.ticks:
+        cmp.w d4,d0
+        bls.s .measure
+        addq.w #1,d4
+        ; 2 initial rows + 20*9 = 182, exactly the historical bar height.
+        bsr.w GrowNine
+        cmpi.w #TrialFrames,d4
+        blo.s .measure
+        bra.s .timeout
+.clicked:
+        ; Elapsed raster lines = field wraps*312 + line - cue line.
+        ; Round to the nearest millisecond at nominal PAL 50 Hz.
+        moveq #0,d6
+        move.w d5,d6
+        mulu #PALRasterLines,d6
+        add.w d2,d6
+        subi.w #CueRaster,d6
+        mulu #PALFrameMs,d6
+        addi.l #PALRasterLines/2,d6
+        divu #PALRasterLines,d6
+        andi.l #$ffff,d6
+        cmpi.w #TrialMaxMs,d6
+        bhs.s .timeout
+        add.l d6,TotalScore
+        addq.w #1,ValidTrials
+        bsr.w FormatScore
+        bra.s .finishTrial
+.timeout:
+        ; A timeout is not a measured reaction. Fill the bar and show ---.
+        cmpi.w #TrialFrames,d4
+        bhs.s .dash
+        bsr.w GrowNine
+        addq.w #1,d4
+        bra.s .timeout
+.dash:
+        bsr.w FormatTimeout
+.finishTrial:
+        bsr.w WriteTrialScore
+.waitRelease:
+        btst #6,CIAA_PRA
+        beq.s .waitRelease
+        subq.b #1,d3
+        bne.w .nextTrial
+
+        ; Average successful trials only, rounded to the nearest ms.
+        moveq #0,d0
+        move.w ValidTrials,d0
+        beq.s .noAverage
+        move.l TotalScore,d6
+        move.w d0,d1
+        lsr.w #1,d1
+        add.w d1,d6
+        divu d0,d6
+        bsr.w FormatScore
+        bra.s .average
+.noAverage:
+        bsr.w FormatTimeout
+.average:
+        move.l #156,d0
+        move.l #228,d1
+        bsr.w WriteScore
+        lea ResultText(pc),a0
+        bra.s .prompt
+.early:
+        lea EarlyText(pc),a0
+.prompt:
+        bsr.w WritePrompt
+.releasePrompt:
+        btst #6,CIAA_PRA
+        beq.s .releasePrompt
+.pressPrompt:
+        btst #6,CIAA_PRA
+        bne.s .pressPrompt
+        ; Wait for release so returning to intro does not re-enter the game.
+.releaseAgain:
+        btst #6,CIAA_PRA
+        beq.s .releaseAgain
+        jsr WaitBlit(a6)
+        move.w #$0180,DMACON
+        rts
+
+GrowNine:
+        bsr.w GrowOne
+        bsr.w GrowOne
+        bsr.w GrowOne
+        bsr.w GrowOne
+        bsr.w GrowOne
+        bsr.w GrowOne
+        bsr.w GrowOne
+        bsr.w GrowOne
+        ; fall through for the ninth row
+GrowOne:
         ; Original bevel masks: one assignment followed by four ORs.
         lea BarMaskA(pc),a0
         lea BarMaskB(pc),a1
@@ -149,56 +280,52 @@ ReactionTest:
         andi.w #7,176(a3)
         lea -44(a2),a2
         lea -44(a3),a3
-        addq.b #1,d6
-        addq.l #1,TotalScore
+        rts
+
+; VPOSR contains the ninth vertical bit, VHPOSR the lower eight.
+; Retry if the ninth bit changes between the two bus reads.
+ReadRasterLine:
+.retry:
+        move.l VPOSR,d0
+        move.l d0,d1
+        swap d1
+        btst #0,d1
+        beq.s .low
+        btst #0,VPOSR+1
+        beq.s .retry
+        bra.s .decode
+.low:
+        btst #0,VPOSR+1
+        bne.s .retry
+.decode:
+        lsr.l #8,d0
+        andi.l #$1ff,d0
+        rts
+
+WaitBlankOrClick:
+.high:
         btst #6,CIAA_PRA
-        beq.s .finishTrial
-        bsr.w FormatScore
+        beq.s .clicked
+        btst #0,VPOSR+1
+        beq.s .high
+.low:
+        btst #6,CIAA_PRA
+        beq.s .clicked
+        btst #0,VPOSR+1
+        bne.s .low
+        moveq #0,d0
+        rts
+.clicked:
+        moveq #1,d0
+        rts
+
+WriteTrialScore:
         move.l TrialOffset,d0
         subq.b #4,d0
         mulu #8,d0
         subq.b #5,d0
         move.l #205,d1
-        bsr.w WriteScore
-        subq.b #1,d2
-        bne.s .grow
-.finishTrial:
-        bsr.w FormatScore
-.waitRelease:
-        btst #6,CIAA_PRA
-        beq.s .waitRelease
-        subq.b #1,d3
-        bne.w .nextTrial
-
-        move.l TotalScore,d6
-        divu #10,d6
-        bsr.w FormatScore
-        move.l #156,d0
-        move.l #228,d1
-        bsr.w WriteScore
-.prompt:
-        move.l #83,d0
-        move.l #246,d1
-        lea GameRastPort,a1
-        jsr MovePen(a6)
-        lea PromptText(pc),a0
-        moveq #22,d0
-        lea GameRastPort,a1
-        jsr DrawText(a6)
-.releasePrompt:
-        btst #6,CIAA_PRA
-        beq.s .releasePrompt
-.pressPrompt:
-        btst #6,CIAA_PRA
-        bne.s .pressPrompt
-        ; Wait for release so returning to intro does not re-enter the game.
-.releaseAgain:
-        btst #6,CIAA_PRA
-        beq.s .releaseAgain
-        jsr WaitBlit(a6)
-        move.w #$0180,DMACON
-        rts
-
+        ; fall through
 WriteScore:
         lea ScoreRastPort,a1
         jsr MovePen(a6)
@@ -210,7 +337,7 @@ WriteScore:
 
 FormatScore:
         moveq #0,d0
-        move.b d6,d0
+        move.w d6,d0
         divu #100,d0
         addi.b #48,d0
         move.b d0,ScoreText
@@ -227,5 +354,26 @@ FormatScore:
 
 BarMaskA: dc.w 0,1,2,4,$fff8
 BarMaskB: dc.w $1fff,$3fff,$7ffe,$fffc
-PromptText: dc.b "Press left mousebutton"
+FormatTimeout:
+        move.b #45,ScoreText
+        move.b #45,ScoreText+1
+        move.b #45,ScoreText+2
+        rts
+
+WritePrompt:
+        ; Equal-width padded messages overwrite the previous bottom line.
+        move.l a0,-(sp)
+        moveq #16,d0
+        move.l #246,d1
+        lea ScoreRastPort,a1
+        jsr MovePen(a6)
+        move.l (sp)+,a0
+        moveq #PromptWidth,d0
+        lea ScoreRastPort,a1
+        jsr DrawText(a6)
+        rts
+
+ReadyText: dc.b "  Reaction time (ms) - click on cue   "
+ResultText: dc.b "  Time in ms | --- = timeout | Click  "
+EarlyText: dc.b "      Too early! Click to return      "
         even

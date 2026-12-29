@@ -12,6 +12,48 @@ The original title screen identifies The Young Ones. [Janeway's group entry](htt
 
 The audio sample is byte-for-byte identical to the one recovered from Arvika Demo 1, demonstrating a direct connection between the two productions' assets.
 
+## Director's Cut: Reaction Time (2026)
+
+The historical score counts drawing iterations, so it is not a real unit of
+time. This branch retains the original title, music, graphics, ten-column
+board, random waiting periods and bevelled bars, but displays reaction
+times in **milliseconds**.
+
+- The first two bar rows are drawn during blanking. The measurement begins
+  when the beam reaches raster line 232, the visible cue at the base of
+  the bar. The mouse is polled throughout each PAL field, using a coherent
+  nine-bit raster position and counting vertical wraps.
+- Nominal PAL time is calculated as
+  `round((field_wraps * 312 + raster_line - 232) * 20 / 312)`.
+  This gives millisecond readings between the 20 ms visual updates instead
+  of artificially restricting every score to a multiple of 20. Display/input
+  latency and the nominal PAL clock mean this is not a laboratory-calibrated
+  reaction-time instrument.
+- The bar grows nine rows per completed 20 ms interval, retaining the original
+  full 182-row height (two initial cue rows plus 20 updates). A500 capture
+  measured the Refined bar's growth at approximately 400 ms, so the visual
+  speed matches the historical game instead of the initial slower DC. Different
+  measured times may therefore give the same visible bar height.
+- A trial times out at 400 ms, matching the measured historical bar duration. A missed response is shown as `---`, not a
+  false measurement. The average is rounded over successful trials only;
+  if all ten time out it also reads `---`. The original early-click abort
+  is retained, with an explicit message. No graphics.library text calls are
+  made during the measured interval; the score is drawn when it ends.
+- The existing three-digit Topaz 8 result boxes stay the same size, with a
+  clear unit and timeout explanation at the bottom of the display.
+
+Verification: initial A500/KS1.3 captures recorded 275 ms and 276 ms
+with identical bar geometry. After matching the original speed, the HDF
+capture shows a 223 ms reaction with the same average and nine timeouts.
+The Refined bar filled over 20 captured PAL fields, and the final DC over
+21 including the initial cue/display field. A500 and A1000/KS1.2/512 KiB
+complete the game; 07D returns to the collection menu. All 27 automated
+tests pass. Full overscan removes only the unwanted pixels below the board.
+
+The Original and Refined gameplay remain on `main`; no archived binary,
+historical artwork or audio asset has been changed. Director's Cut is
+available on `feature/directors-cut`.
+
 ## Original and Refined
 
 - **Original:** unchanged archived `original/TYO-Reaktionstest`, an 82,472-byte packed Amiga HUNK executable.
@@ -43,6 +85,7 @@ The original then clears fixed memory ranges, lays out Copperlists, bitplanes, g
 - Audio.device reserves the Paula channels before use, avoiding preemption of other clients; audio interrupts and modulation settings are restored after playback.
 - The logo animation uses one update every two PAL frames instead of a CPU busy loop; approximately the original 25Hz speed.
 - The original game board, 3D bar masks, variable delay, score and average, and graphics.library text calls are preserved. The original code relied on the default RastPort font: on both tested Kickstarts the wider default font caused the three-digit values to overflow their boxes. Refined explicitly opens resident Topaz 8 for the scores in a separate RastPort (24 pixels per value), retains the original coordinates and closes the font on exit. The prompt still uses the original default font.
+- Full overscan: stop the game display after its allocated 256 scanlines. The original Copper window continued beyond the last game-plane row and could fetch neighbouring data, visible as stray pixels below the board. The actual board and timing are unchanged.
 - The original exit input is port 2 fire (CIAA bit 7). Refined additionally accepts the right mouse button on port 1 at the title for convenience. A left click after the results prompt returns to the title only after release, to prevent unintended re-entry.
 
 ## Recovered Assets
@@ -64,7 +107,7 @@ The common VS Code configuration applies. Configure `amiga.baseDir` and the inst
 - **Cmd+Shift+B** builds Refined with vasm and vlink.
 - **Amiga: ADF Refined** builds a bootable disk.
 - **Amiga: ADF Original** wraps the untouched original file.
-- Choose **Copperline / Refined / A500 / KS1.3** for direct execution or its ADF variant to boot from disk.
+- Choose **CL 1.3** for direct execution or its ADF variant to boot from disk.
 - A1000: load the Kickstart disk and swap to the demo ADF at the Workbench disk prompt.
 
 Refined does not require the private template repository or the original archive at build time.

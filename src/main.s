@@ -175,6 +175,7 @@ Volume: ds.w 1
 LogoCursor: ds.l 1
 TrialOffset: ds.l 1
 TotalScore: ds.l 1
+ValidTrials: ds.w 1
 ScoreText: ds.b 4
 GameBitmap: ds.b 40
 GameRastPort: ds.b 128

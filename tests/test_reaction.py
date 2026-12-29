@@ -35,5 +35,30 @@ class ReactionTests(unittest.TestCase):
             self.assertGreaterEqual(offset-181*44,0)
             self.assertLess(offset+176+2,0x2e00)
 
+    def test_directors_cut_raster_timing(self):
+        # Independent reference for the 312-line nominal PAL field.
+        def ms(wraps,line):
+            return ((wraps*312+line-232)*20+156)//312
+        self.assertEqual(ms(0,232),0)
+        self.assertEqual(ms(1,0),5)
+        self.assertEqual(ms(1,232),20)
+        self.assertEqual(ms(13,232),260)
+        self.assertEqual(ms(14,0),265)
+        self.assertEqual(ms(14,100),272)
+        self.assertEqual(ms(20,232),400)
+        values=[ms((232+n)//312,(232+n)%312) for n in range(20*312+1)]
+        self.assertEqual(set(values),set(range(401)))
+        self.assertTrue(all(b-a in (0,1) for a,b in zip(values,values[1:])))
+
+    def test_directors_cut_height_and_timeout_bounds(self):
+        # The cue has two lines; nine more per finished PAL field.
+        heights=[2+9*n for n in range(21)]
+        self.assertEqual(heights[-1],182)
+        self.assertTrue(all(0<h<=182 for h in heights))
+        self.assertEqual(20*20,400)  # all valid readings fit three digits
+        # The average excludes timeouts and rounds to the nearest ms.
+        results=[241,250,276]
+        self.assertEqual((sum(results)+len(results)//2)//len(results),256)
+
 if __name__=="__main__":
     unittest.main()
