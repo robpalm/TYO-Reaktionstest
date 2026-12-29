@@ -76,6 +76,8 @@ SetVolume:
         rts
 
 FadeFast:
+        btst #2,POTGOR
+        beq.s .quit
         bsr.s SetVolume
         move.w #$e00,d0
 .delay:
@@ -83,6 +85,10 @@ FadeFast:
         bne.s .delay
         subq.w #1,Volume
         bne.s FadeFast
+        moveq #0,d0
+        rts
+.quit:
+        moveq #1,d0
         rts
 
 StopSample:

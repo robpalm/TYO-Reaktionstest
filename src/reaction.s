@@ -101,8 +101,14 @@ ReactionTest:
         bsr.w InstallCopper
         move.l #$2ffff,d0
 .entryDelay:
+        btst #2,POTGOR
+        beq.w .quit
+        rept 8
         subi.l #1,d0
-        bne.s .entryDelay
+        beq.w .entryDelayDone
+        endr
+        bra.w .entryDelay
+.entryDelayDone:
         moveq #10,d3
 .nextTrial:
         lea GamePlane2+$2050,a2
@@ -116,17 +122,31 @@ ReactionTest:
         moveq #0,d5
         move.w #$ffff,d5
 .delayA:
+        btst #2,POTGOR
+        beq.w .quit
+        rept 8
         subi.w #1,d5
-        bne.s .delayA
+        beq.w .delayADone
+        endr
+        bra.w .delayA
+.delayADone:
         move.b $dff006,d5
         addi.l #15,d5
         mulu #$2ff,d5
 .delayB:
+        btst #2,POTGOR
+        beq.w .quit
+        rept 8
         btst #6,CIAA_PRA
         beq.w .prompt
         subi.l #1,d5
-        bne.s .delayB
+        beq.w .delayBDone
+        endr
+        bra.w .delayB
+.delayBDone:
 .grow:
+        btst #2,POTGOR
+        beq.w .quit
         ; Original bevel masks: one assignment followed by four ORs.
         lea BarMaskA(pc),a0
         lea BarMaskB(pc),a1
@@ -161,10 +181,12 @@ ReactionTest:
         move.l #205,d1
         bsr.w WriteScore
         subq.b #1,d2
-        bne.s .grow
+        bne.w .grow
 .finishTrial:
         bsr.w FormatScore
 .waitRelease:
+        btst #2,POTGOR
+        beq.w .quit
         btst #6,CIAA_PRA
         beq.s .waitRelease
         subq.b #1,d3
@@ -177,26 +199,36 @@ ReactionTest:
         move.l #228,d1
         bsr.w WriteScore
 .prompt:
-        move.l #83,d0
+        move.l #78,d0
         move.l #246,d1
         lea GameRastPort,a1
         jsr MovePen(a6)
         lea PromptText(pc),a0
-        moveq #22,d0
+        moveq #23,d0
         lea GameRastPort,a1
         jsr DrawText(a6)
 .releasePrompt:
+        btst #2,POTGOR
+        beq.w .quit
         btst #6,CIAA_PRA
         beq.s .releasePrompt
 .pressPrompt:
+        btst #2,POTGOR
+        beq.w .quit
         btst #6,CIAA_PRA
         bne.s .pressPrompt
         ; Wait for release so returning to intro does not re-enter the game.
 .releaseAgain:
+        btst #2,POTGOR
+        beq.w .quit
         btst #6,CIAA_PRA
         beq.s .releaseAgain
         jsr WaitBlit(a6)
         move.w #$0180,DMACON
+        moveq #0,d0
+        rts
+.quit:
+        moveq #1,d0                 ; caller restores DOS directly
         rts
 
 WriteScore:
@@ -227,5 +259,5 @@ FormatScore:
 
 BarMaskA: dc.w 0,1,2,4,$fff8
 BarMaskB: dc.w $1fff,$3fff,$7ffe,$fffc
-PromptText: dc.b "Press left mousebutton"
+PromptText: dc.b "Left: Title Right: Quit"
         even

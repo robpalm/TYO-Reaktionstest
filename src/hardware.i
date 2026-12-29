@@ -38,6 +38,7 @@ AUD3LCH equ $dff0d0
 AUD3LEN equ $dff0d4
 AUD3VOL equ $dff0d8
 CIAA_PRA equ $bfe001
+POTGOR equ $dff016
 
 AUD0PER equ $dff0a6
 AUD1PER equ $dff0b6

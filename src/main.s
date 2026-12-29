@@ -64,8 +64,12 @@ IntroAction:
         ; Left click: quick fade out, then the ten-trial reaction test.
         bsr.w FadeFast
         bsr.w StopSample
+        tst.b d0
+        bne.w Shutdown
         bsr.w ReactionTest
-        bra.s RestartIntro
+        tst.b d0
+        bne.w Shutdown
+        bra.w RestartIntro
 ExitIntro:
         ; Right click: keep animating during the original slow volume fade.
         bsr.w SetVolume
@@ -74,6 +78,9 @@ ExitIntro:
         bne.s ExitIntro
         bsr.w StopSample
 
+Shutdown:
+        ; The game is already silent. Do not restart the intro or fade
+        ; a zero volume; both exit paths restore the same OS state.
         move.l GraphicsBase,a6
         jsr WaitBlit(a6)
         move.w #$01af,DMACON
@@ -119,15 +126,14 @@ ReturnDOS:
 
 CheckIntroButtons:
         moveq #0,d0
-        btst #6,CIAA_PRA
-        bne.s .right
-        moveq #1,d0
-        rts
-.right:
+        btst #2,POTGOR                 ; right click has priority
+        beq.s .exit
         btst #7,CIAA_PRA                ; original joystick/port 2 fire
         beq.s .exit
-        btst #2,$dff016                ; port 1 right mouse in POTGOR
+        btst #6,CIAA_PRA
         bne.s .done
+        moveq #1,d0
+        rts
 .exit:
         moveq #2,d0
 .done:
