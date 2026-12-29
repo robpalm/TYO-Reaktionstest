@@ -45,7 +45,7 @@ GameCopper:
         dc.w $0092,$0031
         dc.w $0094,$00d8
         dc.w $008e,$2c74
-        dc.w $0090,$7fc5
+        dc.w $0090,$2cc5           ; 256 rows from $2c, no DMA past the game planes
 GamePointer2:
         dc.w $00e4,$0000
         dc.w $00e6,$0000

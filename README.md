@@ -43,6 +43,7 @@ The original then clears fixed memory ranges, lays out Copperlists, bitplanes, g
 - Audio.device reserves the Paula channels before use, avoiding preemption of other clients; audio interrupts and modulation settings are restored after playback.
 - The logo animation uses one update every two PAL frames instead of a CPU busy loop; approximately the original 25Hz speed.
 - The original game board, 3D bar masks, variable delay, score and average, and graphics.library text calls are preserved. The original code relied on the default RastPort font: on both tested Kickstarts the wider default font caused the three-digit values to overflow their boxes. Refined explicitly opens resident Topaz 8 for the scores in a separate RastPort (24 pixels per value), retains the original coordinates and closes the font on exit. The prompt still uses the original default font.
+- Full overscan: stop the game display after its allocated 256 scanlines. The original Copper window continued beyond the last game-plane row and could fetch neighbouring data, visible as stray pixels below the board. The actual board and timing are unchanged.
 - The original exit input is port 2 fire (CIAA bit 7). Refined additionally accepts the right mouse button on port 1 at the title for convenience. A left click after the results prompt returns to the title only after release, to prevent unintended re-entry.
 
 ## Recovered Assets
