@@ -37,7 +37,8 @@ times in **milliseconds**.
 - A trial times out at 400 ms, matching the measured historical bar duration. A missed response is shown as `---`, not a
   false measurement. The average is rounded over successful trials only;
   if all ten time out it also reads `---`. The original early-click abort
-  is retained, with an explicit message. No graphics.library text calls are
+  is retained, with an explicit message. Right-click exits directly to DOS
+  at any time, without returning to the title. No graphics.library text calls are
   made during the measured interval; the score is drawn when it ends.
 - The existing three-digit Topaz 8 result boxes stay the same size, with a
   clear unit and timeout explanation at the bottom of the display.
@@ -86,7 +87,7 @@ The original then clears fixed memory ranges, lays out Copperlists, bitplanes, g
 - The logo animation uses one update every two PAL frames instead of a CPU busy loop; approximately the original 25Hz speed.
 - The original game board, 3D bar masks, variable delay, score and average, and graphics.library text calls are preserved. The original code relied on the default RastPort font: on both tested Kickstarts the wider default font caused the three-digit values to overflow their boxes. Refined explicitly opens resident Topaz 8 for the scores in a separate RastPort (24 pixels per value), retains the original coordinates and closes the font on exit. The prompt still uses the original default font.
 - Full overscan: stop the game display after its allocated 256 scanlines. The original Copper window continued beyond the last game-plane row and could fetch neighbouring data, visible as stray pixels below the board. The actual board and timing are unchanged.
-- The original exit input is port 2 fire (CIAA bit 7). Refined additionally accepts the right mouse button on port 1 at the title for convenience. A left click after the results prompt returns to the title only after release, to prevent unintended re-entry.
+- The original exit input is port 2 fire (CIAA bit 7). Refined additionally accepts the right mouse button on port 1 at any point in the program, including waiting periods, active trials and the result screen, returning directly to AmigaDOS. A left click after the results prompt returns to the title only after release, to prevent unintended re-entry; a right click exits directly.
 
 ## Recovered Assets
 

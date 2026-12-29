@@ -110,8 +110,14 @@ ReactionTest:
         bsr.w WritePrompt
         move.l #$2ffff,d0
 .entryDelay:
+        btst #2,POTGOR
+        beq.w .quit
+        rept 8
         subi.l #1,d0
-        bne.s .entryDelay
+        beq.w .entryDelayDone
+        endr
+        bra.w .entryDelay
+.entryDelayDone:
         moveq #10,d3
 .nextTrial:
         lea GamePlane2+$2050,a2
@@ -123,25 +129,41 @@ ReactionTest:
         moveq #0,d5
         move.w #$ffff,d5
 .delayA:
+        btst #2,POTGOR
+        beq.w .quit
+        rept 8
         subi.w #1,d5
-        bne.s .delayA
+        beq.w .delayADone
+        endr
+        bra.w .delayA
+.delayADone:
         move.b $dff006,d5
         addi.l #15,d5
         mulu #$2ff,d5
 .delayB:
+        btst #2,POTGOR
+        beq.w .quit
+        rept 8
         btst #6,CIAA_PRA
         beq.w .early
         subi.l #1,d5
-        bne.s .delayB
+        beq.w .delayBDone
+        endr
+        bra.w .delayB
+.delayBDone:
 
         ; Begin the visible cue in a known frame. Two original bevel steps
         ; are drawn during blanking, before the beam reaches the bar.
         bsr.w WaitBlankOrClick
+        cmpi.b #2,d0
+        beq.w .quit
         tst.b d0
         bne.w .early
         bsr.w GrowOne
         bsr.w GrowOne
 .waitCue:
+        btst #2,POTGOR
+        beq.w .quit
         btst #6,CIAA_PRA
         beq.w .early
         bsr.w ReadRasterLine
@@ -151,6 +173,8 @@ ReactionTest:
         moveq #0,d5                ; whole PAL field wraps since the cue
         moveq #0,d4                ; completed 20 ms visual updates
 .measure:
+        btst #2,POTGOR
+        beq.w .quit
         ; Poll throughout the field; no OS text rendering during timing.
         ; A coherent 9-bit raster sample detects every vertical wrap.
         bsr.w ReadRasterLine
@@ -194,6 +218,8 @@ ReactionTest:
         bsr.w FormatScore
         bra.s .finishTrial
 .timeout:
+        btst #2,POTGOR
+        beq.w .quit
         ; A timeout is not a measured reaction. Fill the bar and show ---.
         cmpi.w #TrialFrames,d4
         bhs.s .dash
@@ -205,6 +231,8 @@ ReactionTest:
 .finishTrial:
         bsr.w WriteTrialScore
 .waitRelease:
+        btst #2,POTGOR
+        beq.w .quit
         btst #6,CIAA_PRA
         beq.s .waitRelease
         subq.b #1,d3
@@ -234,17 +262,27 @@ ReactionTest:
 .prompt:
         bsr.w WritePrompt
 .releasePrompt:
+        btst #2,POTGOR
+        beq.w .quit
         btst #6,CIAA_PRA
         beq.s .releasePrompt
 .pressPrompt:
+        btst #2,POTGOR
+        beq.w .quit
         btst #6,CIAA_PRA
         bne.s .pressPrompt
         ; Wait for release so returning to intro does not re-enter the game.
 .releaseAgain:
+        btst #2,POTGOR
+        beq.w .quit
         btst #6,CIAA_PRA
         beq.s .releaseAgain
         jsr WaitBlit(a6)
         move.w #$0180,DMACON
+        moveq #0,d0
+        rts
+.quit:
+        moveq #1,d0                 ; caller restores DOS directly
         rts
 
 GrowNine:
@@ -304,11 +342,15 @@ ReadRasterLine:
 
 WaitBlankOrClick:
 .high:
+        btst #2,POTGOR
+        beq.s .quit
         btst #6,CIAA_PRA
         beq.s .clicked
         btst #0,VPOSR+1
         beq.s .high
 .low:
+        btst #2,POTGOR
+        beq.s .quit
         btst #6,CIAA_PRA
         beq.s .clicked
         btst #0,VPOSR+1
@@ -317,6 +359,9 @@ WaitBlankOrClick:
         rts
 .clicked:
         moveq #1,d0
+        rts
+.quit:
+        moveq #2,d0
         rts
 
 WriteTrialScore:
@@ -373,7 +418,7 @@ WritePrompt:
         jsr DrawText(a6)
         rts
 
-ReadyText: dc.b "  Reaction time (ms) - click on cue   "
-ResultText: dc.b "  Time in ms | --- = timeout | Click  "
-EarlyText: dc.b "      Too early! Click to return      "
+ReadyText: dc.b "  Time (ms) | Click on cue | R: Quit  "
+ResultText: dc.b " ms | --- timeout | L: Title R: Quit  "
+EarlyText: dc.b "    Too early! L: Title | R: Quit     "
         even

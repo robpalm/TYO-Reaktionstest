@@ -60,5 +60,19 @@ class ReactionTests(unittest.TestCase):
         results=[241,250,276]
         self.assertEqual((sum(results)+len(results)//2)//len(results),256)
 
+    def test_right_click_can_leave_each_game_phase(self):
+        reaction=(ROOT/"src/reaction.s").read_text()
+        main=(ROOT/"src/main.s").read_text()
+        intro=(ROOT/"src/intro.s").read_text()
+        phases=["entryDelay","delayA","delayB","waitRelease","releasePrompt","pressPrompt","releaseAgain"]
+        phases += ["waitCue","measure"] if "ReadRasterLine:" in reaction else ["grow"]
+        for phase in phases:
+            block=reaction.split("."+phase+":",1)[1]
+            self.assertIn("btst #2,POTGOR",block[:160],phase)
+            self.assertIn("beq.w .quit",block[:160],phase)
+        self.assertIn("bsr.w ReactionTest\n        tst.b d0\n        bne.w Shutdown",main)
+        self.assertIn("FadeFast:\n        btst #2,POTGOR",intro)
+        self.assertIn("Shutdown:",main)
+
 if __name__=="__main__":
     unittest.main()
