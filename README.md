@@ -2,13 +2,13 @@
 
 **The Young Ones · Fenzie · 1988**
 
-A restoration of the original Amiga reaction test created by Fenzie of The Young Ones, including its rotating TYO logo, sampled audio and playable ten-trial test.
+I made this Amiga reaction test as a member of The Young Ones. This restoration preserves its rotating TYO logo, sampled audio and playable ten-trial test.
 
 ![Refined title screen](assets/preview/refined-a500.png)
 
-## History
+## Historical Background
 
-The original title screen identifies The Young Ones. [Janeway's group entry](https://janeway.exotica.org.uk/author.php?id=5437) lists the production in 1988. Robert Palmqvist (Fenzie) confirms that he created the entire production, including the code, graphics and audio implementation. He recalls developing it in spring 1988 (author recollection, 25 December 2026). The exact release date remains unknown.
+The original title screen identifies The Young Ones. [Janeway's group entry](https://janeway.exotica.org.uk/author.php?id=5437) lists the production in 1988. I created the entire production, including the code, graphics and audio implementation. I recall developing it in spring 1988 (recollection recorded on 25 December 2026). The exact release date remains unknown.
 
 The audio sample is byte-for-byte identical to the one recovered from Arvika Demo 1, demonstrating a direct connection between the two productions' assets.
 
@@ -19,7 +19,7 @@ The audio sample is byte-for-byte identical to the one recovered from Arvika Dem
 
 No packed executable is needed at build or run time.
 
-## Program structure
+## The Original Production
 
 The intro displays a 17-frame rotating golden TYO logo above a two-plane pink and white title. The original Copperlist switches bitplane pointers and colour palette at raster line $48. A looping PCM recording plays through Paula channels 0 and 1 and fades in at startup.
 
@@ -29,13 +29,13 @@ The game's numeric score counts drawing iterations, not calibrated milliseconds.
 
 ![All ten trials completed with the original maximum score](assets/preview/refined-game.png)
 
-## Technical challenges
+## Technical Challenges
 
 The outer loader uses a PowerPacker-style backwards bitstream decoder (offset widths 9, 10, 11 and 11 bits). It reconstructs a 95,860-byte HUNK executable with 65 relocations. The program itself unpacks two further graphics streams with a ByteKiller-compatible backwards decoder and XOR checksum.
 
 The original then clears fixed memory ranges, lays out Copperlists, bitplanes, graphics.library structures and audio data between $50000 and $78000, and modifies the graphics library's Copperlist pointer. The exact archive and all recovered asset hashes are documented in [analysis/baseline.md](analysis/baseline.md).
 
-## Refined implementation
+## Refined Implementation
 
 - No runtime unpacking and no fixed historical RAM addresses.
 - All Copperlists, bitplanes and DMA audio data are allocated by the AmigaDOS HUNK loader in CHIP sections.
@@ -45,7 +45,7 @@ The original then clears fixed memory ranges, lays out Copperlists, bitplanes, g
 - The original game board, 3D bar masks, variable delay, score and average, and graphics.library text calls are preserved. The original code relied on the default RastPort font: on both tested Kickstarts the wider default font caused the three-digit values to overflow their boxes. Refined explicitly opens resident Topaz 8 for the scores in a separate RastPort (24 pixels per value), retains the original coordinates and closes the font on exit. The prompt still uses the original default font.
 - The original exit input is port 2 fire (CIAA bit 7). Refined additionally accepts the right mouse button on port 1 at the title for convenience. A left click after the results prompt returns to the title only after release, to prevent unintended re-entry.
 
-## Graphics and assets
+## Recovered Assets
 
 [Title preview](assets/preview/reaction-title.png) · [Rotating logo frame sheet](assets/preview/tyo-logo-frames.png) · [Board preview](assets/preview/reaction-board.png)
 
@@ -53,11 +53,11 @@ The three-plane rotating logo uses 320×28 pixel frames. Seventeen frames are ac
 
 ## Music
 
-The original 70,658-byte signed 8-bit PCM loop is identical to Arvika Demo 1's sample. Both audio channels play it at period $166 and volume $40 (about 9.91 kHz sample rate and 7.13 seconds per loop). Fenzie confirms that the sampled recording is by Stéphanie of Monaco. A [comment on Arvika Demo 1’s Demozoo entry](https://demozoo.org/productions/1321/) identifies the identical sample as “Young Ones Everywhere” (1986). The title is a strong attribution, but has not been independently verified by matching the commercial recording.
+The original 70,658-byte signed 8-bit PCM loop is identical to Arvika Demo 1's sample. Both audio channels play it at period $166 and volume $40 (about 9.91 kHz sample rate and 7.13 seconds per loop). I remember that the sampled recording is by Stéphanie of Monaco. A [comment on Arvika Demo 1’s Demozoo entry](https://demozoo.org/productions/1321/) identifies the identical sample as “Young Ones Everywhere” (1986). The title is a strong attribution, but has not been independently verified by matching the commercial recording.
 
 [Original sample as WAV](assets/preview/reaction-sample.wav)
 
-## Build and run
+## Build & Run
 
 The common VS Code configuration applies. Configure `amiga.baseDir` and the installed tools/emulators as for the other restorations.
 
@@ -69,7 +69,7 @@ The common VS Code configuration applies. Configure `amiga.baseDir` and the inst
 
 Refined does not require the private template repository or the original archive at build time.
 
-## Compatibility and verification
+## Compatibility & Validation
 
 | Configuration | Result |
 | --- | --- |
@@ -79,17 +79,17 @@ Refined does not require the private template repository or the original archive
 
 The original and Refined title at the same logo rotation frame match all screen pixels. Before the font fix, the completed ten-trial test (all timeouts, average 182) was also pixel-identical, including the overflowing numbers. After selecting Topaz 8, the ten result boxes and average fit on both tested models; only pixels in the two numeric rows change. Nine aligned half-second audio windows correlate 0.999934–0.999966 at a fixed offset. A timed active click during the first trial stops the bar at 074; nine following timeouts produce an average of 171. All 25 project and decoding tests pass. See [analysis/baseline.md](analysis/baseline.md).
 
-## Scrolltext
+## Original Scrolltext
 
 There is no scrolltext in the original production. The fixed prompt, “Press left mousebutton”, is part of the reconstructed source.
 
-## Credits
-
-- **Production:** The Young Ones.
-- **Code, graphics, design and sound implementation:** Fenzie (Robert Palmqvist), confirmed by the original creator.
-- **Sampled recording:** Stéphanie of Monaco (confirmed by Fenzie); likely “Young Ones Everywhere” (1986).
-- Thanks to the original demoscene contributors and those who preserved the executable.
-
-## Preservation
+## Preservation & Checksums
 
 The 82,472-byte original remains unchanged, SHA-256 `f91a2dea7a70f021243450794211a1d11cd4ce408b1f5b3282534c791e25408e`. Original graphics, audio and other historical material remain credited to their creators.
+
+## Original Credits
+
+- **Production:** The Young Ones.
+- **Code, graphics, design and sound implementation:** Mr Magoo / Fenzie (Robert Palmqvist).
+- **Sampled recording:** Stéphanie of Monaco (as I recall); likely “Young Ones Everywhere” (1986).
+- Thanks to the original demoscene contributors and those who preserved the executable.
