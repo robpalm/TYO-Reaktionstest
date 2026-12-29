@@ -65,7 +65,7 @@ The common VS Code configuration applies. Configure `amiga.baseDir` and the inst
 - **Cmd+Shift+B** builds Refined with vasm and vlink.
 - **Amiga: ADF Refined** builds a bootable disk.
 - **Amiga: ADF Original** wraps the untouched original file.
-- Choose **Copperline / Refined / A500 / KS1.3** for direct execution or its ADF variant to boot from disk.
+- Choose **CL 1.3** for direct execution or its ADF variant to boot from disk.
 - A1000: load the Kickstart disk and swap to the demo ADF at the Workbench disk prompt.
 
 Refined does not require the private template repository or the original archive at build time.
